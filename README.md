@@ -1,27 +1,49 @@
 # CypherSync
 
-Two-way recording synchronization for Windows OBS Studio and Samsung Camera on Android.
+CypherSync is a two-way recording coordinator for OBS Studio on Windows and Samsung Camera on Android.
 
-## Project status
+## What is in this repository
 
-This repository is the new project home. The first milestone is the Android-to-Windows bridge and a verified Samsung Camera recording-state detector. The second milestone is bidirectional OBS control with loop suppression.
+- Android helper app: foreground TCP bridge on port **8765** and an AccessibilityService that watches Samsung Camera.
+- Windows PowerShell controller: OBS WebSocket v5 client plus Android bridge client.
+- VBS launcher: starts OBS and the PowerShell controller.
+- GitHub Actions: builds a debug APK and publishes it as a downloadable workflow artifact.
 
-**Not yet a verified synchronized recorder.** Accessibility monitoring alone does not prove camera recording state. The four start/stop directions must be tested on the Galaxy M53 before this is called complete.
+## Current verification status
 
-## Target setup
+The code is implemented as a first integration build, but **it is not yet verified on the Galaxy M53**. Samsung Camera's accessibility labels vary by One UI version and language. The monitor deliberately reports only states it can recognize. A successful APK build does not prove all four synchronization directions work on the physical phone.
 
-- Windows 10, OBS Studio 33.x, OBS WebSocket v5 on port 4455
-- Samsung Galaxy M53 5G, Android 16, Samsung Camera package `com.sec.android.app.camera`
-- Wireless ADB and scrcpy remain external installed dependencies
-- Android bridge TCP port: 8765 (must be confirmed against the running build)
+## Build and download the APK
 
-## Milestones
+1. Open the repository's **Actions** tab.
+2. Open the latest **Build CypherSync Android APK** run.
+3. Download the **CypherSync-PhoneHelper-debug** artifact.
+4. Extract the ZIP; it contains app-debug.apk.
 
-1. Detect Samsung Camera recording state reliably.
-2. Establish and test Android ↔ Windows TCP communication.
-3. Add OBS WebSocket event handling and camera command handling.
-4. Suppress feedback loops and reconcile state after reconnect.
-5. Build APK in GitHub Actions and package the Windows launcher.
-6. Test all four start/stop directions and measure the start-time gap.
+The workflow runs automatically after Android source changes and can also be started manually from Actions.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
+## Phone setup
+
+1. Install app-debug.apk (or update the existing CypherSync helper).
+2. Open CypherSync and tap **Open Accessibility Settings**.
+3. Enable **Cypher Sync Camera Monitor**.
+4. Return to CypherSync and tap **Start Phone Bridge**. Keep the notification visible while recording.
+
+The phone and PC must be connected to the same phone hotspot. The phone bridge listens on TCP port **8765**.
+
+## Windows setup
+
+1. Keep the existing ADB and scrcpy installations in the paths configured at the top of windows/CypherSync.ps1. If they are elsewhere, edit those two path lines.
+2. Ensure OBS WebSocket is enabled on 127.0.0.1:4455 and note its password.
+3. Run windows/START_CYPHERSYNC.vbs.
+4. Enter the phone hotspot IP and OBS WebSocket password when prompted.
+
+The controller starts ADB/scrcpy when their configured paths exist, opens Samsung Camera, connects to the phone bridge and OBS, then mirrors recording-state changes in both directions. It does not change phone orientation.
+
+## Important
+
+- Start the phone bridge before launching the Windows controller.
+- Keep OBS WebSocket bound to localhost and use a trusted private hotspot; the phone bridge currently has no pairing token.
+- Camera control relies on Samsung Camera accessibility labels such as "Record video" and "Stop recording". If those labels differ on the device, the app may report unknown or fail to click the correct control. Do not rely on it for an important recording until tested.
+- Command receipt is not proof that a recording actually started. Verify both resulting files and playback.
+- See docs/TEST_PLAN.md before treating synchronization as reliable.
