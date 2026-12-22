@@ -4,7 +4,7 @@ public class CameraMonitorService extends AccessibilityService {
  private static CameraMonitorService active;private final Handler main=new Handler(Looper.getMainLooper());private String last="unknown";private static volatile String pending="";
  @Override protected void onServiceConnected(){active=this;}
  public static void request(String c){pending=c;CameraMonitorService a=active;if(a!=null)a.main.post(a::executePending);}
- public static void requestStatus(){CameraMonitorService a=active;if(a!=null)a.main.post(a::reportState);}
+ public static void requestStatus(){CameraMonitorService a=active;if(a!=null)a.main.post(()->{a.last="unknown";a.reportState();});}
  @Override public void onAccessibilityEvent(AccessibilityEvent e){if(e==null||!"com.sec.android.app.camera".contentEquals(e.getPackageName()))return;executePending();reportState();}
  private void reportState(){AccessibilityNodeInfo root=getRootInActiveWindow();if(root==null||!"com.sec.android.app.camera".contentEquals(root.getPackageName()))return;StringBuilder b=new StringBuilder();collect(root,b,0);String s=b.toString().toLowerCase(Locale.ROOT);String state="unknown";
   if(s.contains("stop recording")||s.contains("stop video")||s.matches("(?s).*\\b[0-9]{1,2}:[0-9]{2}\\b.*"))state="recording";
