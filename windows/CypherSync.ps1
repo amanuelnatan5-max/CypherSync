@@ -26,7 +26,7 @@ $ws=[System.Net.WebSockets.ClientWebSocket]::new();$ws.ConnectAsync([Uri]'ws://1
 $hello=Receive-WsMessage $ws 5000;if(-not $hello -or $hello.op -ne 0){throw 'OBS did not send WebSocket Hello.'}
 $auth=$null
 if($hello.d.authentication){$salt=$hello.d.authentication.salt;$challenge=$hello.d.authentication.challenge;$sha=[System.Security.Cryptography.SHA256]::Create();$secret=[Convert]::ToBase64String($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($obsPassword+$salt)));$auth=[Convert]::ToBase64String($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($secret+$challenge)))}
-Send-Ws $ws @{op=1;d=@{rpcVersion=1;authentication=$auth;eventSubscriptions=32}}
+Send-Ws $ws @{op=1;d=@{rpcVersion=1;authentication=$auth;eventSubscriptions=64}}
 $identified=Receive-WsMessage $ws 5000;if(-not $identified -or $identified.op -ne 2){throw 'OBS authentication failed. Check WebSocket password.'}
 Send-JsonLine $writer @{command='camera_status'}
 Write-Host 'Connected. Two-way synchronization active. Close this window to stop.'
