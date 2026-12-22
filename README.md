@@ -17,8 +17,8 @@ The code is implemented as a first integration build, but **it is not yet verifi
 
 1. Open the repository's **Actions** tab.
 2. Open the latest **Build CypherSync Android APK** run.
-3. Download the **CypherSync-PhoneHelper-debug** artifact.
-4. Extract the ZIP; it contains app-debug.apk.
+3. Download **CypherSync-PhoneHelper-debug** for the APK and **CypherSync-Windows-Controller** for the two Windows launcher files.
+4. Extract both ZIPs. Keep CypherSync.ps1 and START_CYPHERSYNC.vbs in the same folder; the APK ZIP contains app-debug.apk.
 
 The workflow runs automatically after Android source changes and can also be started manually from Actions.
 
