@@ -1,0 +1,4 @@
+android/.gradle/
+android/**/build/
+windows/config.json
+*.log
