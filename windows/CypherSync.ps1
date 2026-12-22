@@ -16,7 +16,7 @@ function Obs-Request($ws,$type,$data=@{}) {$id=[guid]::NewGuid().ToString();Send
 if(Test-Path $adb){
  Write-Host 'Connecting ADB to phone...';try{Start-Process -FilePath $adb -ArgumentList @('connect',("${phoneIp}:5555")) -Wait -WindowStyle Hidden}catch{}
  if(Test-Path $scrcpy){try{Start-Process -FilePath $scrcpy -ArgumentList @('-s',("${phoneIp}:5555"),'--max-size=1024','--max-fps=15') -WindowStyle Minimized}catch{Write-Host 'scrcpy did not start; continuing.'}}
- try{& $adb -s ("${phoneIp}:5555") shell monkey -p com.sec.android.app.camera 1|Out-Null}catch{}
+ try{& $adb -s ("${phoneIp}:5555") shell monkey -p com.cyphersync 1|Out-Null;Start-Sleep -Seconds 3;& $adb -s ("${phoneIp}:5555") shell monkey -p com.sec.android.app.camera 1|Out-Null}catch{}
 }else{Write-Host 'ADB not found; skipping scrcpy and camera launch.'}
 Write-Host 'Connecting to Android bridge...'
 $tcp=[System.Net.Sockets.TcpClient]::new();$tcp.Connect($phoneIp,$phonePort);$stream=$tcp.GetStream()
