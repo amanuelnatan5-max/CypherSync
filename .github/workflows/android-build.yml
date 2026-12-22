@@ -1,7 +1,9 @@
 name: Build CypherSync Android APK
 on:
   push:
-    paths: ['android/**', '.github/workflows/android-build.yml']
+    paths: ['android/**', 'windows/**', '.github/workflows/android-build.yml']
+  pull_request:
+    paths: ['android/**', 'windows/**', '.github/workflows/android-build.yml']
   workflow_dispatch:
 jobs:
   build:
@@ -21,5 +23,13 @@ jobs:
         with:
           name: CypherSync-PhoneHelper-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CypherSync-Windows-Controller
+          path: |
+            windows/CypherSync.ps1
+            windows/START_CYPHERSYNC.vbs
           if-no-files-found: error
           retention-days: 14
