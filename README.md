@@ -27,7 +27,7 @@ The workflow runs automatically after Android source changes and can also be sta
 1. Install app-debug.apk (or update the existing CypherSync helper).
 2. Open CypherSync and tap **Open Accessibility Settings**.
 3. Enable **Cypher Sync Camera Monitor**.
-4. Return to CypherSync and tap **Start Phone Bridge**. Keep the notification visible while recording.
+4. Opening CypherSync starts the phone bridge automatically. Keep its notification visible while recording.
 
 The phone and PC must be connected to the same phone hotspot. The phone bridge listens on TCP port **8765**.
 
